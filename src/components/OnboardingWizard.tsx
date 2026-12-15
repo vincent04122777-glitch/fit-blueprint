@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   ArrowRight,
@@ -48,6 +48,129 @@ const TIME_OPTIONS: { value: TrainingTimeSlot; label: string }[] = [
   { value: 'post_dinner', label: '晚饭后练（晚饭垫底，练后再吃加餐）' },
   { value: 'night', label: '深夜练（白天匀碳水，夜练后轻量恢复）' },
 ];
+
+interface NumericFieldProps {
+  value: number | undefined;
+  onChange: (val: number | undefined) => void;
+  min: number;
+  max: number;
+  allowDecimal?: boolean;
+  optional?: boolean;
+  placeholder?: string;
+  ariaLabel?: string;
+}
+
+/**
+ * 支持自由清空与连续多位数键入的数字输入框：
+ * 输入过程中不强制钳位改写，合法数值实时同步，失焦或按回车时自动规范化至有效边界。
+ */
+const NumericField: React.FC<NumericFieldProps> = ({
+  value,
+  onChange,
+  min,
+  max,
+  allowDecimal = false,
+  optional = false,
+  placeholder,
+  ariaLabel,
+}) => {
+  const [draft, setDraft] = useState<string>(value === undefined ? '' : String(value));
+  const focusedRef = useRef(false);
+
+  useEffect(() => {
+    if (!focusedRef.current) {
+      setDraft(value === undefined ? '' : String(value));
+    }
+  }, [value]);
+
+  const commitDraft = (text: string) => {
+    const trimmed = text.trim();
+    if (trimmed === '') {
+      if (optional) {
+        setDraft('');
+        onChange(undefined);
+      } else {
+        setDraft(value === undefined ? String(min) : String(value));
+      }
+      return;
+    }
+
+    const parsed = Number(trimmed);
+    if (Number.isNaN(parsed)) {
+      setDraft(value === undefined ? '' : String(value));
+      return;
+    }
+
+    const clamped = Math.min(max, Math.max(min, parsed));
+    const finalVal = allowDecimal ? Number(clamped.toFixed(1)) : Math.round(clamped);
+    setDraft(String(finalVal));
+    onChange(finalVal);
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // 兼容中文输入法全角数字与句号
+    const normalized = e.target.value
+      .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+      .replace(/。/g, '.');
+
+    const pattern = allowDecimal ? /^\d*\.?\d*$/ : /^\d*$/;
+    if (!pattern.test(normalized)) return;
+
+    setDraft(normalized);
+
+    if (normalized === '') {
+      if (optional) onChange(undefined);
+      return;
+    }
+
+    if (!normalized.endsWith('.')) {
+      const parsed = Number(normalized);
+      if (!Number.isNaN(parsed) && parsed >= min && parsed <= max) {
+        onChange(allowDecimal ? Number(parsed.toFixed(1)) : Math.round(parsed));
+      }
+    }
+  };
+
+  const numPreview = draft !== '' ? Number(draft) : NaN;
+  const outOfRange =
+    draft !== '' && !Number.isNaN(numPreview) && (numPreview < min || numPreview > max);
+
+  return (
+    <div>
+      <input
+        type="text"
+        inputMode={allowDecimal ? 'decimal' : 'numeric'}
+        aria-label={ariaLabel}
+        value={draft}
+        placeholder={placeholder}
+        onFocus={() => {
+          focusedRef.current = true;
+        }}
+        onBlur={() => {
+          focusedRef.current = false;
+          commitDraft(draft);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            commitDraft(draft);
+            (e.currentTarget as HTMLInputElement).blur();
+          }
+        }}
+        onChange={handleChange}
+        className={`w-full rounded-lg border px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 ${
+          outOfRange
+            ? 'border-amber-400 bg-amber-50/40 focus:border-amber-500 focus:ring-amber-500/20'
+            : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20'
+        }`}
+      />
+      {outOfRange && (
+        <div className="mt-1 text-[11px] text-amber-700">
+          请输入 {min}–{max} 之间的数值
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   profile,
@@ -165,42 +288,43 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
 
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-slate-700">年龄（岁）</label>
-                <input
-                  type="number"
+                <NumericField
+                  ariaLabel="年龄"
+                  value={profile.age}
                   min={16}
                   max={85}
-                  value={profile.age}
-                  onChange={(e) => update('age', Math.max(16, Math.min(85, Number(e.target.value) || 25)))}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-emerald-500 focus:outline-none"
+                  allowDecimal={false}
+                  onChange={(val) => {
+                    if (val !== undefined) update('age', val);
+                  }}
                 />
               </div>
 
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-slate-700">身高（cm）</label>
-                <input
-                  type="number"
+                <NumericField
+                  ariaLabel="身高"
+                  value={profile.heightCm}
                   min={135}
                   max={220}
-                  value={profile.heightCm}
-                  onChange={(e) =>
-                    update('heightCm', Math.max(135, Math.min(220, Number(e.target.value) || 170)))
-                  }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-emerald-500 focus:outline-none"
+                  allowDecimal={true}
+                  onChange={(val) => {
+                    if (val !== undefined) update('heightCm', val);
+                  }}
                 />
               </div>
 
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-slate-700">当前体重（kg）</label>
-                <input
-                  type="number"
-                  step="0.5"
+                <NumericField
+                  ariaLabel="当前体重"
+                  value={profile.weightKg}
                   min={35}
                   max={200}
-                  value={profile.weightKg}
-                  onChange={(e) =>
-                    update('weightKg', Math.max(35, Math.min(200, Number(e.target.value) || 65)))
-                  }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-emerald-500 focus:outline-none"
+                  allowDecimal={true}
+                  onChange={(val) => {
+                    if (val !== undefined) update('weightKg', val);
+                  }}
                 />
               </div>
 
@@ -208,18 +332,15 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                   晨起腰围（cm，选填更准）
                 </label>
-                <input
-                  type="number"
-                  step="0.5"
-                  min={50}
+                <NumericField
+                  ariaLabel="晨起腰围"
+                  value={profile.waistCm}
+                  min={45}
                   max={160}
-                  value={profile.waistCm ?? ''}
+                  allowDecimal={true}
+                  optional={true}
                   placeholder="肚脐水平一圈"
-                  onChange={(e) => {
-                    const val = e.target.value.trim();
-                    update('waistCm', val === '' ? undefined : Math.max(45, Math.min(160, Number(val))));
-                  }}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-emerald-500 focus:outline-none"
+                  onChange={(val) => update('waistCm', val)}
                 />
               </div>
             </div>
