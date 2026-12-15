@@ -1,13 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   AlertTriangle,
   CalendarClock,
+  Download,
   Flame,
+  ImageDown,
   Printer,
   ShieldCheck,
   Target,
   TrendingDown,
+  X,
 } from 'lucide-react';
+import { downloadDataUrl, renderPlanCardToDataUrl } from '../engine/exportCard';
 import { NutritionPlan, TrainingPlan, UserProfile } from '../engine/types';
 
 interface OverviewDashboardProps {
@@ -27,6 +31,21 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
 }) => {
   const hasStrength = profile.trainingPlace !== 'none' && profile.daysPerWeek > 0;
   const maxBar = Math.max(plan.tdeeTraining, plan.targetTrainingKcal, 1);
+  const [cardPreviewUrl, setCardPreviewUrl] = useState<string | null>(null);
+
+  const handleOpenPngCard = () => {
+    const url = renderPlanCardToDataUrl(profile, plan, trainingPlan);
+    setCardPreviewUrl(url);
+  };
+
+  const handleDownloadPngCard = () => {
+    if (!cardPreviewUrl) return;
+    const safeName = (profile.name || 'my-plan').replace(/[\\/:*?"<>|]/g, '_');
+    downloadDataUrl(
+      cardPreviewUrl,
+      `FitBlueprint_${safeName}_${new Date().toISOString().slice(0, 10)}.png`
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -72,6 +91,14 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
             />
             外食简算缓冲（-8%）
           </label>
+          <button
+            type="button"
+            onClick={handleOpenPngCard}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 cursor-pointer"
+          >
+            <ImageDown className="h-4 w-4" />
+            保存方案长图 (PNG)
+          </button>
           <button
             type="button"
             onClick={() => window.print()}
@@ -263,6 +290,52 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
               </li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {/* 高清方案长图预览与下载弹窗 */}
+      {cardPreviewUrl && (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label="高清方案长图预览"
+        >
+          <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-3.5">
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900">高清个人方案长图已生成（1800px 超清）</h3>
+                <p className="text-[11px] text-slate-500">
+                  手机端可直接长按图片保存到相册，电脑端可点击右侧一键下载 PNG
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleDownloadPngCard}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-emerald-700 cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  一键下载 PNG
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCardPreviewUrl(null)}
+                  className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
+                  aria-label="关闭预览"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+            <div className="overflow-y-auto bg-slate-100 p-4 text-center">
+              <img
+                src={cardPreviewUrl}
+                alt="FitBlueprint 个人健身减脂方案长图"
+                className="mx-auto w-full max-w-[680px] rounded-xl shadow-md"
+              />
+            </div>
+          </div>
         </div>
       )}
     </div>

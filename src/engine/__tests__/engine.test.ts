@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { calcCardioKcal, getCardioById } from '../cardio';
 import { diagnoseAndCalibrate, computeRollingAverage } from '../calibrator';
+import { buildPlanCardSummary } from '../exportCard';
 import { PROTEIN_FOODS } from '../foods';
 import { calculateNutritionPlan } from '../nutrition';
 import { generateTrainingPlan } from '../training';
 import { MealPattern, TrainingTimeSlot, UserProfile, WeightLog } from '../types';
+import { PRESET_PROFILES } from '../../data/knowledge';
 
 function makeProfile(overrides: Partial<UserProfile> = {}): UserProfile {
   return {
@@ -215,5 +217,21 @@ describe('FitBlueprint 核心算法引擎', () => {
     expect(resFloor.status).toBe('plateau_ready');
     expect(resFloor.recommendedKcalDelta).toBe(0);
     expect(resFloor.recommendedStepDelta).toBeGreaterThanOrEqual(2500);
+  });
+
+  it('9. 方案长图数据摘要生成器覆盖全部预设（含无力训/REDs/高尿酸）且不含无效占位', () => {
+    for (const preset of PRESET_PROFILES) {
+      const plan = calculateNutritionPlan(preset.profile);
+      const training = generateTrainingPlan(preset.profile);
+      const summary = buildPlanCardSummary(preset.profile, plan, training);
+
+      expect(summary.kpis.length).toBe(4);
+      expect(summary.meals.length).toBeGreaterThanOrEqual(3);
+      expect(summary.trainingDaysSummary.length).toBeGreaterThanOrEqual(1);
+      expect(summary.shareUrl).toContain('github.io/fit-blueprint');
+      const serialized = JSON.stringify(summary);
+      expect(serialized).not.toContain('NaN');
+      expect(serialized).not.toContain('undefined');
+    }
   });
 });

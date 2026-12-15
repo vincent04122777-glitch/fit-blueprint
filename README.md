@@ -1,30 +1,53 @@
+<div align="center">
+
 # FitBlueprint · 全人群科学健身减脂执行引擎
 
-一款**零登录、纯前端本地运行**的循证运动营养与抗阻训练规划台。支持从普通久坐上班族、微胖“泡芙人”到高体重大基数人群的个性化方案生成，并提供中国本土饮食克重实时换算、2024 升级版有氧能量代偿模型、自适应训练分化与 2 周体重移动均线校准。
+**零登录 · 纯前端本地运行 · 基于 2023–2026 运动科学与临床营养共识**
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-立即在线免费使用-059669?style=for-the-badge)](https://vincent04122777-glitch.github.io/fit-blueprint/)
+[![Deploy Status](https://github.com/vincent04122777-glitch/fit-blueprint/actions/workflows/deploy.yml/badge.svg)](https://github.com/vincent04122777-glitch/fit-blueprint/actions/workflows/deploy.yml)
+[![Privacy](https://img.shields.io/badge/Privacy-100%25_Local_Storage-0284c7?style=for-the-badge)](https://vincent04122777-glitch.github.io/fit-blueprint/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-4f46e5?style=for-the-badge)](LICENSE)
+
+<h3>
+  🚀 <a href="https://vincent04122777-glitch.github.io/fit-blueprint/">点击直达在线使用 FitBlueprint（手机 / 电脑浏览器免安装秒开）</a>
+</h3>
+
+</div>
 
 ---
 
-## 核心功能模块
+## 界面预览
 
-1. **全人群 60 秒智能评估与预设模板**
-   - 内置 **3 套典型人群预设**（74kg 久坐上班族减脂 / 52kg 女性泡芙人身体重组 / 98kg 大体重高尿酸无力训减脂），点击即刻体验全站联动计算。
-   - 支持性别、年龄、身高、体重、可选腰围（计算腰高比 WHtR 与估算体脂率）、日常步数分级（NEAT）、作息训练时段、餐次习惯（3 餐 / 4 餐 / 5 餐 / 16+8）以及代谢健康标签（普通 / 控糖胰岛素抵抗 / 高尿酸痛风）。
-2. **代谢安全看板与一页纸打印**
+### 1. 专属科学执行蓝图与能量代谢透视（支持一键导出超清 PNG 方案长图）
+![FitBlueprint 方案总览与能量代谢拆解](docs/screenshots/overview-dashboard.png)
+
+### 2. 12 项常见健身迷思辟谣、食物红黑榜与解剖动作速查
+![FitBlueprint 循证科普百科与解剖速查](docs/screenshots/knowledge-hub.png)
+
+---
+
+## 核心功能特性
+
+1. **全人群 60 秒智能评估与 3 套典型预设**
+   - 内置 **3 套典型人群模板**（74kg 久坐上班族减脂 / 52kg 女性“泡芙人”身体重组 / 98kg 大体重高尿酸无力训减脂），点击即刻体验全站联动计算。
+   - 支持性别、年龄、身高、体重、可选腰围（计算腰高比 WHtR 与体脂估算）、日常步数分级（NEAT）、7 种作息训练时段、4 种餐次习惯（3 餐 / 4 餐 / 5 餐 / 16+8）以及代谢健康标签（常规 / 控糖胰岛素抵抗 / 高尿酸痛风）。
+2. **代谢安全护栏 + 一键导出 1800px 超清 PNG 方案长图**
    - 透明拆解 **BMR → 分级 NEAT → 力训消耗 → 扣除能量代偿后的真实净有氧**。
-   - 内置 **REDs（相对能量不足）安全底线锁**（不低于 BMR 及 `30 kcal/kg FFM`），防止小体重女性因算错缺口引发内分泌紊乱。
-   - 支持一键打印 A4 一页纸个人执行蓝图。
+   - 内置 **REDs（相对能量不足）生理安全底线锁**（不低于 BMR 及 `30 kcal/kg FFM`），守护小体重与女性内分泌健康。
+   - 支持 **一键生成超清 PNG 方案长图**（手机可长按直接存相册买菜/进健身房对照）与 **A4 一页纸打印**。
 3. **可执行中国本土食谱与随身换算器**
-   - 根据各餐碳蛋目标克数，自由勾选米饭、燕麦麸皮、蒸红薯、甜玉米、全麦意面、瘦肉、鸡蛋、纯牛奶、乳清蛋白粉、北豆腐等本土常见食物，自动计算**生重/熟重精确克数**，带饱腹感、GI 与嘌呤评级。
-   - 配套**免称炒菜油实用指南**、**水果置换主食计算器**、**酒水/奶茶真实净有氧对冲器**与外卖避坑清单。
-4. **自适应训练计划与 2024 有氧计算器**
-   - **0–6 天全覆盖分化**：1–2 天忙碌人群 **MED 最小有效剂量全身**、3 天全身高频（或经典推拉腿切换）、4 天黄金上下肢 2 频分化、5–6 天上下+推拉腿，同步支持**健身房 / 居家哑铃弹力带**。
-   - 每个动作附带目标肌群、关节活动解剖、**RIR 留余力建议**、拉伸位优选标记、**一键等价动作替换**与内置**组间休息倒计时器**。
-   - **2024 Adult Compendium 有氧引擎**：采用 `Net MET (MET - 1)` 避免静息重复计算、75kg 以上单调递增亚线性功率修正，并引入 **28% 能量代偿**折算，支持一键同步至总能量预算。
+   - 根据各餐碳水/蛋白克数，自由勾选米饭、燕麦麸皮、蒸红薯、甜玉米、全麦意面、瘦肉、鸡蛋、纯牛奶、乳清蛋白粉、北豆腐等常见本土食物，实时换算**生重/熟重精确克数**，附饱腹感、GI 与嘌呤分级徽章。
+   - 配套**免称炒菜油实用指导**、**水果置换主食计算器**、**酒水/奶茶真实净有氧对冲器**与外卖红黑榜。
+4. **自适应力量训练分化与 2024 有氧计算器**
+   - **0–6 天全覆盖分化**：1–2 天忙碌人群 **MED 最小有效剂量全身**、3 天全身高频（或经典推拉腿切换）、4 天黄金上下肢每周 2 频、5–6 天上下+推拉腿，同时支持**健身房 / 居家哑铃弹力带**。
+   - 每动作标明目标肌群、关节解剖、**RIR 留余力建议**、拉伸位优选标记，支持**一键等价动作替换**与内置**组间休息倒计时器**。
+   - **2024 Adult Compendium 有氧引擎**：采用 `Net MET (MET - 1)` 消除静息重复计算、75kg 以上单调递增亚线性功率修正，并引入 **28% 能量代偿**折算，支持一键同步至主饮食方案。
 5. **体重/腰围打卡与 2 周自适应调参**
-   - 原生 SVG 绘制每日散点 + **7 日移动平均线**，过滤水分与肠道食糜导致的单日波动焦虑。
-   - 内置 **10 项执行盲点自查清单** 与 2 周平台期诊断引擎，排除执行误差后再建议精准的热量微调（±150 kcal）或步数增量。
+   - 原生 SVG 绘制每日称重散点 + **7 日移动平均线**，过滤水分与食糜波动焦虑。
+   - 内置 **10 项执行盲点自查清单** 与 2 周平台期诊断算法，排除执行偏差后再一键应用精准热量微调（±150 kcal）或步数增量。
 6. **循证科普百科与解剖速查**
-   - 收录 **12 项传统健身误区与现代循证对照**、饮食红黑榜、高频问题搜索及按关节筛选的健身解剖动作表。
+   - 完整梳理 **12 项传统健身误区与现代循证辟谣**、外卖吸油菜避坑清单、可搜索高频问答及按关节筛选的解剖动作表。
 
 ---
 
@@ -40,7 +63,7 @@
 
 ---
 
-## 本地开发与构建
+## 本地开发、构建与离线单文件版
 
 环境要求：Node.js `>= 20`
 
@@ -64,15 +87,21 @@ npm run build:standalone
 node scripts/build-standalone.mjs --copy-desktop
 ```
 
+> **提示（非技术用户免安装获取离线版）**：也可直接前往仓库的 [GitHub Actions 构建页面](https://github.com/vincent04122777-glitch/fit-blueprint/actions) 或 Releases 下载打包好的单文件 HTML，在电脑/手机浏览器离线双击即可使用。
+
 ---
 
-## 部署到 GitHub Pages
+## English Overview
 
-本项目已内置 [deploy.yml](.github/workflows/deploy.yml) 工作流：
+**FitBlueprint** is a zero-login, privacy-first, client-side fitness, nutrition, and workout planning web app built with React, TypeScript, and Tailwind CSS. All calculations and tracking logs stay strictly inside your browser's `localStorage`.
 
-1. 将代码推送到 GitHub 仓库的 `main` 分支；
-2. 在仓库 `Settings → Pages` 中将 **Source** 设置为 `GitHub Actions`；
-3. Action 会自动运行单元测试、构建静态站点并发布上线，同时在 Workflow Artifacts 中附带一份可直接下载离线使用的单文件 HTML。
+- **Live Demo**: https://vincent04122777-glitch.github.io/fit-blueprint/
+- **Evidence-Based Engine**:
+  - Graded NEAT multipliers & adaptive 7-day rolling-average TDEE calibration.
+  - **2023 IOC REDs Safety Floor**: prevents unsafe extreme calorie deficits (enforces ≥ BMR and ≥ 30 kcal/kg FFM).
+  - **2024 Adult Compendium Net METs + 28% Energy Compensation** (Careau & Pontzer 2021) for realistic cardio/alcohol calorie budgeting and monotonic sub-linear scaling for heavier individuals.
+  - **Lean-Mass Anchored Protein & Flexible Meal Distribution** (3/4/5 meals or 16:8 IF, informed by Trommelen et al. 2023).
+  - **MED (1–2 day Full Body) to Upper/Lower Splits** with RIR 1–2 guidance, stretch-mediated hypertrophy picks, built-in rest timer, and **one-click 1800px PNG plan card export**.
 
 ---
 
