@@ -1,0 +1,74 @@
+name: Build & Publish GitHub Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to create or update (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build standalone offline HTML
+        run: npm run build:standalone
+
+      - name: Prepare release asset and notes
+        shell: bash
+        run: |
+          cp "dist-standalone/FitBlueprint-科学健身减脂计划.html" "dist-standalone/FitBlueprint-Offline.html"
+          ls -lh "dist-standalone/FitBlueprint-Offline.html"
+          cat <<'EOF' > /tmp/release-notes.md
+          ## FitBlueprint 离线单文件版（免登录、双击即用）
+
+          - **在线体验地址（免安装直接打开）**：https://vincent04122777-glitch.github.io/fit-blueprint/
+          - **离线使用方式**：点击下方 **Assets** 中的 `FitBlueprint-Offline.html` 下载到桌面（约 440 KB），无需联网、无需安装任何软件，直接双击即可在浏览器中使用。
+
+          ### 核心功能亮点
+          1. **60 秒画像评估与 3 套预设**：支持男女、身高/体重/可选腰围、4 档日常步数（NEAT）、7 种作息训练时段与代谢健康标签。
+          2. **REDs 安全底线与代谢透视**：拆解 BMR、分级 NEAT、力训与扣除 28% 能量代偿后的真实净有氧，支持一键生成 **1800px 超清 PNG 方案长图**。
+          3. **本土饮食换算与对冲器**：自由勾选米饭、燕麦、瘦肉、豆腐等常见食材换算生熟重，附免称炒菜油指导与饮品热量对冲。
+          4. **0–6 天自适应力量课表与 2024 有氧引擎**：覆盖 1–2 天 MED 全身到上下肢/推拉腿分化，内置动作替换与休息倒计时器。
+          5. **体重/腰围打卡与 2 周自适应校准**：7 日滚动均线排除水分波动焦虑，结合 10 项执行盲点做平台期精准微调。
+
+          > **健康与隐私声明**：本工具仅作运动科学参考与个人记录，不构成医疗诊断或临床处方；所有计算与记录均仅保存在本地浏览器 `localStorage` 中。
+          EOF
+
+      - name: Create or update GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          ASSET="dist-standalone/FitBlueprint-Offline.html#FitBlueprint-Offline.html (离线单文件版，下载后双击打开)"
+          TITLE="FitBlueprint ${TAG_NAME} · 科学健身减脂计划（含离线单文件版）"
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" "$ASSET" --clobber
+            gh release edit "$TAG_NAME" --title "$TITLE" --notes-file /tmp/release-notes.md --latest
+          else
+            gh release create "$TAG_NAME" "$ASSET" --title "$TITLE" --notes-file /tmp/release-notes.md --latest
+          fi

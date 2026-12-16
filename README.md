@@ -12,6 +12,7 @@
 <h3>
   🚀 <a href="https://vincent04122777-glitch.github.io/fit-blueprint/">点击直达在线使用 FitBlueprint（手机 / 电脑浏览器免安装秒开）</a>
 </h3>
+<p>📦 <a href="https://github.com/vincent04122777-glitch/fit-blueprint/releases/latest">下载离线单文件版（免登录，下载后双击即可断网使用）</a></p>
 
 </div>
 
@@ -87,7 +88,7 @@ npm run build:standalone
 node scripts/build-standalone.mjs --copy-desktop
 ```
 
-> **提示（非技术用户免安装获取离线版）**：也可直接前往仓库的 [GitHub Actions 构建页面](https://github.com/vincent04122777-glitch/fit-blueprint/actions) 或 Releases 下载打包好的单文件 HTML，在电脑/手机浏览器离线双击即可使用。
+> **提示（非技术用户免安装获取离线版）**：无需配置环境，直接前往仓库的 [Releases 最新版本页面](https://github.com/vincent04122777-glitch/fit-blueprint/releases/latest)（或直达下载 [FitBlueprint-Offline.html](https://github.com/vincent04122777-glitch/fit-blueprint/releases/latest/download/FitBlueprint-Offline.html)），下载后双击即可在浏览器离线使用。
 
 ---
 
