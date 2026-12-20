@@ -1,8 +1,82 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Apple Health / Fitness Dark 表面阶梯（纯黑画布 + 无硬边框明度跃迁） */
+  --bg-canvas: #000000;
+  --bg-surface: #1C1C1E;
+  --bg-elevated: #2C2C2E;
+  --bg-active: #3A3A3C;
+
+  /* 组内 Hairline 分隔线 */
+  --separator: rgba(84, 84, 88, 0.55);
+  --separator-subtle: rgba(255, 255, 255, 0.09);
+
+  /* 光学文字层级 */
+  --text-primary: #FFFFFF;
+  --text-secondary: #98989D;
+  --text-tertiary: #636366;
+
+  /* Apple 系统语义色（克制点缀，严禁大面积铺底） */
+  --accent-primary: #30D158;
+  --accent-hover: #28BE4E;
+  --accent-tint: rgba(48, 209, 88, 0.14);
+
+  --macro-protein: #64D2FF;
+  --macro-protein-tint: rgba(100, 210, 255, 0.14);
+  --macro-carb: #FFD60A;
+  --macro-carb-tint: rgba(255, 214, 10, 0.14);
+  --macro-fat: #FF375F;
+  --macro-fat-tint: rgba(255, 55, 95, 0.14);
+  --status-warn: #FF9F0A;
+  --status-warn-tint: rgba(255, 159, 10, 0.14);
+
+  /* Apple 柔和物理缓动 */
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-tap-highlight-color: rgba(48, 209, 88, 0.18);
+  }
+
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    caret-color: var(--accent-primary);
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  label {
+    touch-action: manipulation;
+  }
+
+  select,
+  select option {
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--accent-primary);
+  }
+
+  input[type="range"] {
+    accent-color: var(--accent-primary);
   }
 }
 
@@ -10,10 +84,123 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Apple Dark 分组卡片顶部微高光（0.5px 内高光，增强 OLED 层级） */
+.apple-surface-card {
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* 严格限域的三类暗色磨砂材质：仅用于吸顶导航、PNG Sheet 弹窗与图表 Popover */
+.apple-glass-nav {
+  background-color: rgba(0, 0, 0, 0.75);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(150%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.apple-glass-sheet {
+  background-color: rgba(28, 28, 30, 0.88);
+  -webkit-backdrop-filter: blur(32px) saturate(160%);
+  backdrop-filter: blur(32px) saturate(160%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+}
+
+.apple-glass-popover {
+  background-color: rgba(44, 44, 46, 0.88);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .apple-glass-nav {
+    background-color: #000000;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .apple-glass-sheet {
+    background-color: #1C1C1E;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .apple-glass-popover {
+    background-color: #2C2C2E;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* 克制的纯黑系统滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* 横向分段栏隐藏滚动条 */
+.nav-scroll-clean {
+  scrollbar-width: none;
+}
+
+.nav-scroll-clean::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 打印模式强制高对比白底黑字回退 */
 @media print {
+  :root {
+    color-scheme: light !important;
+    --bg-canvas: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-elevated: #f2f2f7;
+    --bg-active: #e5e5ea;
+    --separator: #d1d1d6;
+    --separator-subtle: #d1d1d6;
+    --text-primary: #000000;
+    --text-secondary: #3c3c43;
+    --text-tertiary: #6e6e73;
+    --accent-primary: #248a3d;
+    --accent-hover: #1d7031;
+    --accent-tint: #eaf8ee;
+    --macro-protein: #0071a4;
+    --macro-protein-tint: #eaf6fc;
+    --macro-carb: #a05a00;
+    --macro-carb-tint: #fff8e6;
+    --macro-fat: #c92045;
+    --macro-fat-tint: #feecf0;
+    --status-warn: #b25000;
+    --status-warn-tint: #fff4e5;
+  }
+
+  html,
   body {
+    color-scheme: light !important;
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #000000 !important;
   }
 
   .no-print {
@@ -27,6 +214,11 @@
   .print-card {
     break-inside: avoid;
     box-shadow: none !important;
-    border-color: #cbd5e1 !important;
+    background-color: #ffffff !important;
+    border: 1px solid #d1d1d6 !important;
+  }
+
+  .apple-surface-card {
+    box-shadow: none !important;
   }
 }

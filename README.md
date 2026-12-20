@@ -4,7 +4,7 @@
 
 **零登录 · 纯前端本地运行 · 基于 2023–2026 运动科学与临床营养共识**
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-立即在线免费使用-059669?style=for-the-badge)](https://vincent04122777-glitch.github.io/fit-blueprint/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-立即在线免费使用-30D158?style=for-the-badge)](https://vincent04122777-glitch.github.io/fit-blueprint/)
 [![Deploy Status](https://github.com/vincent04122777-glitch/fit-blueprint/actions/workflows/deploy.yml/badge.svg)](https://github.com/vincent04122777-glitch/fit-blueprint/actions/workflows/deploy.yml)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25_Local_Storage-0284c7?style=for-the-badge)](https://vincent04122777-glitch.github.io/fit-blueprint/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-4f46e5?style=for-the-badge)](LICENSE)
@@ -20,10 +20,16 @@
 
 ## 界面预览
 
-### 1. 专属科学执行蓝图与能量代谢透视（支持一键导出超清 PNG 方案长图）
+### 1. Apple Dark 方案总览与能量代谢透视（支持一键导出超清 PNG 长图与白底打印）
 ![FitBlueprint 方案总览与能量代谢拆解](docs/screenshots/overview-dashboard.png)
 
-### 2. 12 项常见健身迷思辟谣、食物红黑榜与解剖动作速查
+### 2. 今日自由配餐与营养核销台（208 条权威食物库 + Open Food Facts 免 Key 条码直连）
+![FitBlueprint 今日自由配餐与营养核销台](docs/screenshots/meals-diary.png)
+
+### 3. 自由编辑训练课表与关键词智能分级耗能（102 个中英双语动作 + TDEE 实时联动）
+![FitBlueprint 自由编辑训练与耗能打卡](docs/screenshots/training-custom.png)
+
+### 4. 12 项常见健身迷思辟谣、食物红黑榜与解剖动作速查
 ![FitBlueprint 循证科普百科与解剖速查](docs/screenshots/knowledge-hub.png)
 
 ---
@@ -37,18 +43,20 @@
    - 透明拆解 **BMR → 分级 NEAT → 力训消耗 → 扣除能量代偿后的真实净有氧**。
    - 内置 **REDs（相对能量不足）生理安全底线锁**（不低于 BMR 及 `30 kcal/kg FFM`），守护小体重与女性内分泌健康。
    - 支持 **一键生成超清 PNG 方案长图**（手机可长按直接存相册买菜/进健身房对照）与 **A4 一页纸打印**。
-3. **可执行中国本土食谱与随身换算器**
-   - 根据各餐碳水/蛋白克数，自由勾选米饭、燕麦麸皮、蒸红薯、甜玉米、全麦意面、瘦肉、鸡蛋、纯牛奶、乳清蛋白粉、北豆腐等常见本土食物，实时换算**生重/熟重精确克数**，附饱腹感、GI 与嘌呤分级徽章。
-   - 配套**免称炒菜油实用指导**、**水果置换主食计算器**、**酒水/奶茶真实净有氧对冲器**与外卖红黑榜。
-4. **自适应力量训练分化与 2024 有氧计算器**
-   - **0–6 天全覆盖分化**：1–2 天忙碌人群 **MED 最小有效剂量全身**、3 天全身高频（或经典推拉腿切换）、4 天黄金上下肢每周 2 频、5–6 天上下+推拉腿，同时支持**健身房 / 居家哑铃弹力带**。
-   - 每动作标明目标肌群、关节解剖、**RIR 留余力建议**、拉伸位优选标记，支持**一键等价动作替换**与内置**组间休息倒计时器**。
-   - **2024 Adult Compendium 有氧引擎**：采用 `Net MET (MET - 1)` 消除静息重复计算、75kg 以上单调递增亚线性功率修正，并引入 **28% 能量代偿**折算，支持一键同步至主饮食方案。
+3. **208 条中文权威食物库、条码直连与今日自由核销台**
+   - 基于《中国食物成分表标准版（第 6 版）》与 USDA FoodData Central 整理 **208 条**高频食材（支持中英文/别名检索、嘌呤三档徽章与估算标记），默认折叠换算池保持清爽阅读层级，并保留**生重/熟重精确克数换算**。
+   - 接入 **Open Food Facts v2 免 Key 条码直连查询**（`fields` 精简、7s 超时、2s 冷却、`localStorage` 缓存与外链/手动兜底）；命中后回填表单提示人工核对，支持 **kcal / kJ 自动换算**与自定义食物自动入池阈值保护。
+   - 内置**今日自由配餐与营养核销台**、免称炒菜油指导、水果置换主食、酒水/奶茶真实净有氧对冲器与外卖红黑榜。
+4. **102 个双语动作库、关键词智能分级与 2024 有氧计算器**
+   - **0–6 天全覆盖分化**：1–2 天忙碌人群 **MED 最小有效剂量全身**、3 天全身高频（或经典推拉腿切换）、4 天黄金上下肢每周 2 频、5–6 天上下+推拉腿，同时支持**健身房 / 居家哑铃弹力带**与**自由编辑模式**（增删训练日/动作、排序、行内参数与打卡）。
+   - 库外自定义动作通过纯规则关键词智能预判 **6 档代谢分级**（可手动微调），统一大体重亚线性公式、60+ 年龄修正与 **28% Pontzer 能量代偿**，支持归档历史训练消耗日志及一键开关**同步计入总览 TDEE**（仅作用于力训日，不影响休息日）。
+   - 每动作标明目标肌群、关节解剖、**RIR 留余力建议**与拉伸位优选标记，内置**组间休息倒计时器**；**2024 Adult Compendium 有氧引擎**采用 `Net MET (MET - 1)` 消除静息重复计算。
 5. **体重/腰围打卡与 2 周自适应调参**
    - 原生 SVG 绘制每日称重散点 + **7 日移动平均线**，过滤水分与食糜波动焦虑。
    - 内置 **10 项执行盲点自查清单** 与 2 周平台期诊断算法，排除执行偏差后再一键应用精准热量微调（±150 kcal）或步数增量。
-6. **循证科普百科与解剖速查**
-   - 完整梳理 **12 项传统健身误区与现代循证辟谣**、外卖吸油菜避坑清单、可搜索高频问答及按关节筛选的解剖动作表。
+6. **Apple Health Dark 暗黑精密 UI、循证科普与 v2 向后兼容备份**
+   - 采用纯黑画布 + 无硬边框炭灰层级（打印模式强制高对比白底省墨回退），完整梳理 **12 项传统健身误区与现代循证辟谣**、外卖吸油菜避坑清单、可搜索高频问答及按关节筛选的解剖动作表。
+   - 全站支持 **v2 JSON 完整备份导出与导入**（无缝兼容导入旧版 `v1` 备份，自动为新字段补默认值，不包含临时条码缓存）。
 
 ---
 
@@ -102,7 +110,9 @@ node scripts/build-standalone.mjs --copy-desktop
   - **2023 IOC REDs Safety Floor**: prevents unsafe extreme calorie deficits (enforces ≥ BMR and ≥ 30 kcal/kg FFM).
   - **2024 Adult Compendium Net METs + 28% Energy Compensation** (Careau & Pontzer 2021) for realistic cardio/alcohol calorie budgeting and monotonic sub-linear scaling for heavier individuals.
   - **Lean-Mass Anchored Protein & Flexible Meal Distribution** (3/4/5 meals or 16:8 IF, informed by Trommelen et al. 2023).
-  - **MED (1–2 day Full Body) to Upper/Lower Splits** with RIR 1–2 guidance, stretch-mediated hypertrophy picks, built-in rest timer, and **one-click 1800px PNG plan card export**.
+  - **Apple Health/Fitness Dark UI** with high-contrast `@media print` light fallback, 208-item authoritative Chinese/USDA food catalog, keyless **Open Food Facts** barcode lookup, kJ-to-kcal custom foods, and a daily macro diary.
+  - **102 Bilingual Exercises, Smart Tier Classifier & Custom Workout Editor**: rule-based 6-tier metabolic inference, Pontzer 28% energy-compensation burn logs, optional TDEE sync (training days only), and built-in rest timer.
+  - **v2 Backup & Backward Compatibility**: full client-side JSON export/import compatible with legacy `v1` backups, plus **one-click 1800px PNG plan card export** (iOS Canvas area guarded).
 
 ---
 

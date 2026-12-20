@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { clearAllFitBlueprintStorage } from '../utils/storage';
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -23,34 +24,31 @@ export class ErrorBoundary extends React.Component<
   }
 
   handleResetStorage = () => {
-    try {
-      localStorage.removeItem('fitblueprint_profile_v1');
-      localStorage.removeItem('fitblueprint_logs_v1');
-    } catch {
-      // ignore storage errors
-    }
+    clearAllFitBlueprintStorage();
     window.location.reload();
   };
 
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
-          <div className="max-w-md rounded-2xl border border-rose-200 bg-white p-6 text-center shadow-sm">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 text-rose-600">
-              <AlertTriangle className="h-6 w-6" />
+        <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] p-6 text-[var(--text-primary)]">
+          <div className="apple-surface-card w-full max-w-md rounded-2xl bg-[var(--bg-surface)] p-7 text-center">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--macro-fat-tint)] text-[var(--macro-fat)]">
+              <AlertTriangle className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
             </div>
-            <h2 className="text-lg font-extrabold text-slate-900">应用加载遇到异常</h2>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600">
+            <h2 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+              应用加载遇到异常
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
               可能是本地缓存或导入的备份数据结构不完整所致（{this.state.message}）。
             </p>
             <button
               type="button"
               onClick={this.handleResetStorage}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700 cursor-pointer"
+              className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-[#031A09] transition-[background-color,transform] duration-150 ease-[var(--ease-apple)] hover:bg-[var(--accent-hover)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/60 cursor-pointer"
             >
-              <RotateCcw className="h-4 w-4" />
-              重置本地缓存并重新加载
+              <RotateCcw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              <span>重置本地缓存并重新加载</span>
             </button>
           </div>
         </div>

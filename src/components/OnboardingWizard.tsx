@@ -1,13 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import {
-  Activity,
-  ArrowRight,
+  Check,
   CheckCircle2,
-  Dumbbell,
-  HeartPulse,
-  Sparkles,
-  UserCheck,
-  Utensils,
+  ChevronRight,
+  ShieldAlert,
 } from 'lucide-react';
 import { CARDIO_ACTIVITIES } from '../engine/cardio';
 import {
@@ -23,6 +19,7 @@ import {
   UserProfile,
 } from '../engine/types';
 import { PRESET_PROFILES, PresetProfileItem } from '../data/knowledge';
+import { AppleSelect } from './AppleSelect';
 
 interface OnboardingWizardProps {
   profile: UserProfile;
@@ -50,6 +47,8 @@ const TIME_OPTIONS: { value: TrainingTimeSlot; label: string }[] = [
 ];
 
 interface NumericFieldProps {
+  id?: string;
+  name?: string;
   value: number | undefined;
   onChange: (val: number | undefined) => void;
   min: number;
@@ -65,6 +64,8 @@ interface NumericFieldProps {
  * 输入过程中不强制钳位改写，合法数值实时同步，失焦或按回车时自动规范化至有效边界。
  */
 const NumericField: React.FC<NumericFieldProps> = ({
+  id,
+  name,
   value,
   onChange,
   min,
@@ -136,11 +137,15 @@ const NumericField: React.FC<NumericFieldProps> = ({
     draft !== '' && !Number.isNaN(numPreview) && (numPreview < min || numPreview > max);
 
   return (
-    <div>
+    <div className="w-full">
       <input
+        id={id}
+        name={name}
         type="text"
         inputMode={allowDecimal ? 'decimal' : 'numeric'}
+        autoComplete="off"
         aria-label={ariaLabel}
+        aria-invalid={outOfRange || undefined}
         value={draft}
         placeholder={placeholder}
         onFocus={() => {
@@ -157,20 +162,23 @@ const NumericField: React.FC<NumericFieldProps> = ({
           }
         }}
         onChange={handleChange}
-        className={`w-full rounded-lg border px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 ${
+        className={`w-full min-h-[40px] rounded-xl px-3.5 py-2 text-sm tabular-nums text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 ${
           outOfRange
-            ? 'border-amber-400 bg-amber-50/40 focus:border-amber-500 focus:ring-amber-500/20'
-            : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20'
+            ? 'bg-[var(--status-warn-tint)] focus-visible:ring-[var(--status-warn)]/70'
+            : 'bg-[var(--bg-elevated)] focus-visible:ring-[var(--accent-primary)]/60'
         }`}
       />
       {outOfRange && (
-        <div className="mt-1 text-[11px] text-amber-700">
+        <div className="mt-1 text-xs font-medium text-[var(--status-warn)]">
           请输入 {min}–{max} 之间的数值
         </div>
       )}
     </div>
   );
 };
+
+const FIELD_INPUT_CLS =
+  'w-full min-h-[40px] rounded-xl bg-[var(--bg-elevated)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/60';
 
 export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   profile,
@@ -179,6 +187,8 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   onSelectPreset,
   onGoToOverview,
 }) => {
+  const uid = useId();
+
   const update = <K extends keyof UserProfile>(key: K, value: UserProfile[K]) => {
     const next = { ...profile, [key]: value };
     if (key === 'trainingPlace' && value === 'none') {
@@ -201,20 +211,18 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      {/* 顶部典型人群一键体验预设 */}
-      <section className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/70 p-5 shadow-sm">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-emerald-600" />
-            <h2 className="text-base font-bold text-slate-900">
-              一键体验典型人群方案（也可直接在下方自由输入您的真实数据）
-            </h2>
-          </div>
-          <span className="text-xs text-slate-500">
-            含配套 3 周体重记录演示，点击即刻切换全场数值
+    <div className="space-y-8">
+      {/* 顶部典型人群一键体验预设：纯黑画布大标题 + 无外框浮起卡片 */}
+      <section>
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+            典型人群预设
+          </h2>
+          <span className="text-xs text-[var(--text-secondary)]">
+            点击切换全站数值与 3 周体重记录演示，也可在下方自由输入真实数据
           </span>
         </div>
+
         <div className="grid gap-3 md:grid-cols-3">
           {PRESET_PROFILES.map((preset) => {
             const active = profile.name === preset.profile.name;
@@ -223,21 +231,39 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                 key={preset.id}
                 type="button"
                 onClick={() => onSelectPreset(preset)}
-                className={`group rounded-xl border p-4 text-left transition-all cursor-pointer ${
+                className={`flex flex-col justify-between rounded-2xl p-4 text-left transition-[background-color,transform] duration-150 ease-[var(--ease-apple)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/60 cursor-pointer ${
                   active
-                    ? 'border-emerald-600 bg-white ring-2 ring-emerald-500/20 shadow-sm'
-                    : 'border-slate-200 bg-white/80 hover:border-emerald-400 hover:bg-white'
+                    ? 'bg-[var(--bg-elevated)] shadow-[inset_0_0.5px_0_rgba(255,255,255,0.12)]'
+                    : 'apple-surface-card bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]/80'
                 }`}
               >
-                <div className="mb-1.5 flex items-center justify-between">
-                  <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                    {preset.badge}
-                  </span>
-                  {active && <CheckCircle2 className="h-4 w-4 text-emerald-600" />}
+                <div>
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${
+                        active
+                          ? 'bg-[var(--bg-active)] text-[var(--text-primary)]'
+                          : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      {preset.badge}
+                    </span>
+                    {active && (
+                      <CheckCircle2
+                        className="h-4 w-4 shrink-0 text-[var(--accent-primary)]"
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </div>
+                  <div className="text-sm font-semibold text-[var(--text-primary)]">{preset.title}</div>
+                  <div className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {preset.subtitle}
+                  </div>
                 </div>
-                <div className="font-bold text-slate-900">{preset.title}</div>
-                <div className="mt-1 text-xs text-slate-600">{preset.subtitle}</div>
-                <div className="mt-2 text-xs text-emerald-700">{preset.highlightNote}</div>
+                <div className="mt-3 text-xs font-medium text-[var(--accent-primary)]">
+                  {preset.highlightNote}
+                </div>
               </button>
             );
           })}
@@ -245,145 +271,223 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
       </section>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* 左侧表单主区 */}
-        <div className="space-y-6 lg:col-span-8">
+        {/* 左侧表单主区：Apple Inset Grouped 分组列表 */}
+        <div className="min-w-0 space-y-8 lg:col-span-8">
           {/* 1. 基础身体档案 */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
-              <UserCheck className="h-5 w-5 text-emerald-600" />
-              <h3 className="text-lg font-bold text-slate-900">1. 基础身体档案与健康标签</h3>
-            </div>
+          <section className="space-y-4">
+            <h3 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+              1. 基础身体档案
+            </h3>
 
-            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-              <div className="sm:col-span-2 md:col-span-1">
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">称呼 / 方案名</label>
-                <input
-                  type="text"
-                  value={profile.name}
-                  onChange={(e) => update('name', e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-                  placeholder="例如：小王"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">生理性别</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {(['male', 'female'] as const).map((sex) => (
-                    <button
-                      key={sex}
-                      type="button"
-                      onClick={() => update('sex', sex)}
-                      className={`rounded-lg border py-2 text-sm font-medium cursor-pointer transition ${
-                        profile.sex === sex
-                          ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
-                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                      }`}
-                    >
-                      {sex === 'male' ? '男性' : '女性'}
-                    </button>
-                  ))}
+            <div className="apple-surface-card rounded-2xl bg-[var(--bg-surface)] px-5 py-1">
+              {/* 称呼 */}
+              <div className="grid gap-2 py-3.5 sm:grid-cols-12 sm:items-center">
+                <label
+                  htmlFor={`${uid}-name`}
+                  className="text-sm font-medium text-[var(--text-primary)] sm:col-span-4"
+                >
+                  称呼 / 方案名
+                </label>
+                <div className="sm:col-span-8">
+                  <input
+                    id={`${uid}-name`}
+                    name="profileName"
+                    type="text"
+                    autoComplete="off"
+                    value={profile.name}
+                    onChange={(e) => update('name', e.target.value)}
+                    className={FIELD_INPUT_CLS}
+                    placeholder="例如：小王…"
+                  />
                 </div>
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">年龄（岁）</label>
-                <NumericField
-                  ariaLabel="年龄"
-                  value={profile.age}
-                  min={16}
-                  max={85}
-                  allowDecimal={false}
-                  onChange={(val) => {
-                    if (val !== undefined) update('age', val);
-                  }}
-                />
+              <div className="h-px bg-[var(--separator)]" aria-hidden="true" />
+
+              {/* 生理性别：Apple Segmented Control */}
+              <div className="grid gap-2 py-3.5 sm:grid-cols-12 sm:items-center">
+                <span className="text-sm font-medium text-[var(--text-primary)] sm:col-span-4">
+                  生理性别
+                </span>
+                <div className="sm:col-span-8">
+                  <div className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--bg-elevated)] p-1">
+                    {(['male', 'female'] as const).map((sex) => {
+                      const active = profile.sex === sex;
+                      return (
+                        <button
+                          key={sex}
+                          type="button"
+                          onClick={() => update('sex', sex)}
+                          aria-pressed={active}
+                          className={`min-h-[36px] rounded-[9px] text-sm transition-[background-color,color] duration-150 ease-[var(--ease-apple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/60 cursor-pointer ${
+                            active
+                              ? 'bg-[var(--bg-active)] font-semibold text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.35)]'
+                              : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                          }`}
+                        >
+                          {sex === 'male' ? '男性' : '女性'}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">身高（cm）</label>
-                <NumericField
-                  ariaLabel="身高"
-                  value={profile.heightCm}
-                  min={135}
-                  max={220}
-                  allowDecimal={true}
-                  onChange={(val) => {
-                    if (val !== undefined) update('heightCm', val);
-                  }}
-                />
-              </div>
+              <div className="h-px bg-[var(--separator)]" aria-hidden="true" />
 
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">当前体重（kg）</label>
-                <NumericField
-                  ariaLabel="当前体重"
-                  value={profile.weightKg}
-                  min={35}
-                  max={200}
-                  allowDecimal={true}
-                  onChange={(val) => {
-                    if (val !== undefined) update('weightKg', val);
-                  }}
-                />
-              </div>
-
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  晨起腰围（cm，选填更准）
+              {/* 年龄 */}
+              <div className="grid gap-2 py-3.5 sm:grid-cols-12 sm:items-center">
+                <label
+                  htmlFor={`${uid}-age`}
+                  className="text-sm font-medium text-[var(--text-primary)] sm:col-span-4"
+                >
+                  年龄（岁）
                 </label>
-                <NumericField
-                  ariaLabel="晨起腰围"
-                  value={profile.waistCm}
-                  min={45}
-                  max={160}
-                  allowDecimal={true}
-                  optional={true}
-                  placeholder="肚脐水平一圈"
-                  onChange={(val) => update('waistCm', val)}
-                />
+                <div className="sm:col-span-8">
+                  <NumericField
+                    id={`${uid}-age`}
+                    name="age"
+                    ariaLabel="年龄"
+                    value={profile.age}
+                    min={16}
+                    max={85}
+                    allowDecimal={false}
+                    onChange={(val) => {
+                      if (val !== undefined) update('age', val);
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="h-px bg-[var(--separator)]" aria-hidden="true" />
+
+              {/* 身高 */}
+              <div className="grid gap-2 py-3.5 sm:grid-cols-12 sm:items-center">
+                <label
+                  htmlFor={`${uid}-height`}
+                  className="text-sm font-medium text-[var(--text-primary)] sm:col-span-4"
+                >
+                  身高（cm）
+                </label>
+                <div className="sm:col-span-8">
+                  <NumericField
+                    id={`${uid}-height`}
+                    name="heightCm"
+                    ariaLabel="身高"
+                    value={profile.heightCm}
+                    min={135}
+                    max={220}
+                    allowDecimal={true}
+                    onChange={(val) => {
+                      if (val !== undefined) update('heightCm', val);
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="h-px bg-[var(--separator)]" aria-hidden="true" />
+
+              {/* 体重 */}
+              <div className="grid gap-2 py-3.5 sm:grid-cols-12 sm:items-center">
+                <label
+                  htmlFor={`${uid}-weight`}
+                  className="text-sm font-medium text-[var(--text-primary)] sm:col-span-4"
+                >
+                  当前体重（kg）
+                </label>
+                <div className="sm:col-span-8">
+                  <NumericField
+                    id={`${uid}-weight`}
+                    name="weightKg"
+                    ariaLabel="当前体重"
+                    value={profile.weightKg}
+                    min={35}
+                    max={200}
+                    allowDecimal={true}
+                    onChange={(val) => {
+                      if (val !== undefined) update('weightKg', val);
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="h-px bg-[var(--separator)]" aria-hidden="true" />
+
+              {/* 腰围 */}
+              <div className="grid gap-2 py-3.5 sm:grid-cols-12 sm:items-center">
+                <label
+                  htmlFor={`${uid}-waist`}
+                  className="text-sm font-medium text-[var(--text-primary)] sm:col-span-4"
+                >
+                  晨起腰围（cm，选填）
+                </label>
+                <div className="sm:col-span-8">
+                  <NumericField
+                    id={`${uid}-waist`}
+                    name="waistCm"
+                    ariaLabel="晨起腰围"
+                    value={profile.waistCm}
+                    min={45}
+                    max={160}
+                    allowDecimal={true}
+                    optional={true}
+                    placeholder="肚脐水平一圈，选填更准…"
+                    onChange={(val) => update('waistCm', val)}
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="mt-5">
-              <label className="mb-2 block text-xs font-semibold text-slate-700">
-                <HeartPulse className="mr-1 inline h-4 w-4 text-rose-500" />
-                特殊代谢/健康标签（按现代临床营养指南自动适配）
-              </label>
-              <div className="grid gap-2 sm:grid-cols-3">
+            {/* 特殊代谢/健康标签：Inset Grouped 勾选行 */}
+            <div>
+              <div className="mb-2 pl-1 text-xs font-medium text-[var(--text-secondary)]">
+                特殊代谢 / 健康标签（按现代临床营养指南自动适配）
+              </div>
+              <div className="apple-surface-card overflow-hidden rounded-2xl bg-[var(--bg-surface)]">
                 {[
                   { id: 'normal', label: '普通健康人群', sub: '常规标准碳蛋脂配比' },
                   { id: 'insulin_resistance', label: '控糖 / 胰岛素抵抗', sub: '蛋白微增，主食优选低GI+先菜后饭' },
                   { id: 'hyperuricemia', label: '高尿酸 / 痛风管理', sub: '蛋白适度限顶，优选蛋奶/乳清/豆制品' },
-                ].map((tag) => (
-                  <button
-                    key={tag.id}
-                    type="button"
-                    onClick={() => update('healthTag', tag.id as HealthTag)}
-                    className={`rounded-xl border p-3 text-left transition cursor-pointer ${
-                      profile.healthTag === tag.id
-                        ? 'border-emerald-600 bg-emerald-50/70 text-emerald-900'
-                        : 'border-slate-200 hover:border-slate-300'
-                    }`}
-                  >
-                    <div className="text-sm font-semibold">{tag.label}</div>
-                    <div className="mt-0.5 text-xs text-slate-500">{tag.sub}</div>
-                  </button>
-                ))}
+                ].map((tag, idx) => {
+                  const active = profile.healthTag === tag.id;
+                  return (
+                    <React.Fragment key={tag.id}>
+                      {idx > 0 && <div className="ml-5 h-px bg-[var(--separator)]" aria-hidden="true" />}
+                      <button
+                        type="button"
+                        onClick={() => update('healthTag', tag.id as HealthTag)}
+                        aria-pressed={active}
+                        className="flex min-h-[56px] w-full items-center justify-between gap-4 px-5 py-3 text-left transition-colors duration-150 hover:bg-[var(--bg-elevated)]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-primary)]/60 cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-sm font-medium text-[var(--text-primary)]">{tag.label}</div>
+                          <div className="mt-0.5 text-xs text-[var(--text-secondary)]">{tag.sub}</div>
+                        </div>
+                        {active && (
+                          <Check
+                            className="h-5 w-5 shrink-0 text-[var(--accent-primary)]"
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
               </div>
             </div>
-          </div>
+          </section>
 
-          {/* 2. 目标与日常活动 NEAT */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Activity className="h-5 w-5 text-emerald-600" />
-              <h3 className="text-lg font-bold text-slate-900">2. 阶段目标与日常活动度（NEAT）</h3>
-            </div>
+          {/* 2. 阶段目标与日常活动度 NEAT */}
+          <section className="space-y-4">
+            <h3 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+              2. 阶段目标与日常活动度（NEAT）
+            </h3>
 
-            <div className="mb-5">
-              <label className="mb-2 block text-xs font-semibold text-slate-700">当前核心目标</label>
-              <div className="grid gap-3 sm:grid-cols-3">
+            {/* 当前核心目标：Inset Grouped 勾选列表 */}
+            <div>
+              <div className="mb-2 pl-1 text-xs font-medium text-[var(--text-secondary)]">当前核心目标</div>
+              <div className="apple-surface-card overflow-hidden rounded-2xl bg-[var(--bg-surface)]">
                 {[
                   {
                     id: 'cut' as GoalType,
@@ -401,331 +505,468 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
                     title: '干净增肌',
                     desc: '5%–7% 精准小盈余，月增重 ≤0.5–1kg，防增成大肚腩',
                   },
-                ].map((g) => (
-                  <button
-                    key={g.id}
-                    type="button"
-                    onClick={() => update('goal', g.id)}
-                    className={`relative rounded-xl border p-3.5 text-left transition cursor-pointer ${
-                      profile.goal === g.id
-                        ? 'border-emerald-600 bg-emerald-50/70 ring-1 ring-emerald-500/30'
-                        : 'border-slate-200 hover:border-slate-300'
-                    }`}
-                  >
-                    {g.recommended && (
-                      <span className="mb-1 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-800">
-                        检测到泡芙人特征 · 推荐
-                      </span>
-                    )}
-                    <div className="font-bold text-slate-900">{g.title}</div>
-                    <div className="mt-1 text-xs text-slate-600">{g.desc}</div>
-                  </button>
-                ))}
+                ].map((g, idx) => {
+                  const active = profile.goal === g.id;
+                  return (
+                    <React.Fragment key={g.id}>
+                      {idx > 0 && <div className="ml-5 h-px bg-[var(--separator)]" aria-hidden="true" />}
+                      <button
+                        type="button"
+                        onClick={() => update('goal', g.id)}
+                        aria-pressed={active}
+                        className="flex min-h-[60px] w-full items-center justify-between gap-4 px-5 py-3.5 text-left transition-colors duration-150 hover:bg-[var(--bg-elevated)]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-primary)]/60 cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-semibold text-[var(--text-primary)]">{g.title}</span>
+                            {g.recommended && (
+                              <span className="rounded bg-[var(--status-warn-tint)] px-2 py-0.5 text-xs font-medium text-[var(--status-warn)]">
+                                检测到泡芙人特征 · 推荐
+                              </span>
+                            )}
+                          </div>
+                          <div className="mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                            {g.desc}
+                          </div>
+                        </div>
+                        {active && (
+                          <Check
+                            className="h-5 w-5 shrink-0 text-[var(--accent-primary)]"
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
               </div>
             </div>
 
-            <div className="mb-5">
-              <label className="mb-2 block text-xs font-semibold text-slate-700">
+            {/* 非运动日常活动度 NEAT：Inset Grouped 勾选列表 */}
+            <div>
+              <div className="mb-2 pl-1 text-xs font-medium text-[var(--text-secondary)]">
                 非运动日常活动度（NEAT，按真实日常步数分级估算）
-              </label>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {ACTIVITY_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => update('activityLevel', opt.value)}
-                    className={`rounded-xl border p-3 text-left transition cursor-pointer ${
-                      profile.activityLevel === opt.value
-                        ? 'border-emerald-600 bg-emerald-50/70'
-                        : 'border-slate-200 hover:border-slate-300'
-                    }`}
-                  >
-                    <div className="text-sm font-semibold text-slate-900">{opt.label}</div>
-                    <div className="text-xs text-slate-500">{opt.desc}</div>
-                  </button>
-                ))}
+              </div>
+              <div className="apple-surface-card overflow-hidden rounded-2xl bg-[var(--bg-surface)]">
+                {ACTIVITY_OPTIONS.map((opt, idx) => {
+                  const active = profile.activityLevel === opt.value;
+                  return (
+                    <React.Fragment key={opt.value}>
+                      {idx > 0 && <div className="ml-5 h-px bg-[var(--separator)]" aria-hidden="true" />}
+                      <button
+                        type="button"
+                        onClick={() => update('activityLevel', opt.value)}
+                        aria-pressed={active}
+                        className="flex min-h-[56px] w-full items-center justify-between gap-4 px-5 py-3 text-left transition-colors duration-150 hover:bg-[var(--bg-elevated)]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-primary)]/60 cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-sm font-medium text-[var(--text-primary)]">{opt.label}</div>
+                          <div className="mt-0.5 text-xs text-[var(--text-secondary)]">{opt.desc}</div>
+                        </div>
+                        {active && (
+                          <Check
+                            className="h-5 w-5 shrink-0 text-[var(--accent-primary)]"
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
               </div>
             </div>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <input
-                type="checkbox"
-                checked={profile.simpleEstimateMode}
-                onChange={(e) => update('simpleEstimateMode', e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-              />
-              <div>
-                <div className="text-sm font-semibold text-slate-900">
-                  开启「外食简算缓冲模式」（免称炒菜油、自动预留 8% 估算余地）
+            {/* 外食简算缓冲开关：Inset Grouped iOS Switch 行 */}
+            <label htmlFor={`${uid}-simple-estimate`} className="apple-surface-card flex min-h-[64px] cursor-pointer items-center justify-between gap-4 rounded-2xl bg-[var(--bg-surface)] px-5 py-4 transition-colors duration-150 hover:bg-[var(--bg-elevated)]/70">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-[var(--text-primary)]">
+                  开启「外食简算缓冲模式」（免称油 · 预留 8% 余地）
                 </div>
-                <div className="text-xs text-slate-600">
-                  开启后目标热量将自动多留约 8% 余地，用以对冲外食估算与主食隐性蛋白/脂肪误差，且严格受 REDs 安全底线保护；如果你用电子秤严格记录每一口，保持关闭即可。
+                <div className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  开启后目标热量自动多留约 8% 余地对冲外食误差，且受 REDs 安全底线保护；用电子秤严格称重时保持关闭即可。
                 </div>
               </div>
+              <span className="relative inline-flex shrink-0 items-center">
+                <input
+                  id={`${uid}-simple-estimate`}
+                  name="simpleEstimateModeWizard"
+                  type="checkbox"
+                  checked={profile.simpleEstimateMode}
+                  onChange={(e) => update('simpleEstimateMode', e.target.checked)}
+                  className="peer sr-only"
+                />
+                <span className="h-7 w-12 rounded-full bg-[#39393D] transition-colors duration-200 ease-[var(--ease-apple)] peer-checked:bg-[var(--accent-primary)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent-primary)]/60" />
+                <span className="pointer-events-none absolute left-0.5 h-6 w-6 rounded-full bg-white shadow-sm transition-transform duration-200 ease-[var(--ease-apple)] peer-checked:translate-x-5" />
+              </span>
             </label>
-          </div>
+          </section>
 
-          {/* 3. 训练安排与餐次习惯 */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="mb-4 flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Dumbbell className="h-5 w-5 text-emerald-600" />
-              <h3 className="text-lg font-bold text-slate-900">3. 力量训练、有氧与日常作息餐次</h3>
-            </div>
+          {/* 3. 力量训练、有氧与日常作息 */}
+          <section className="space-y-4">
+            <h3 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+              3. 力量训练、有氧与日常作息餐次
+            </h3>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">力量训练场所</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'gym' as TrainingPlace, label: '健身房' },
-                    { id: 'home' as TrainingPlace, label: '居家哑铃' },
-                    { id: 'none' as TrainingPlace, label: '暂不力训' },
-                  ].map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => update('trainingPlace', p.id)}
-                      className={`rounded-lg border py-2 text-sm font-medium cursor-pointer transition ${
-                        profile.trainingPlace === p.id
-                          ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
-                          : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      {p.label}
-                    </button>
-                  ))}
+            <div className="apple-surface-card rounded-2xl bg-[var(--bg-surface)] px-5 py-1">
+              {/* 训练场所：Segmented Control */}
+              <div className="grid gap-2.5 py-4 sm:grid-cols-12 sm:items-center">
+                <span className="text-sm font-medium text-[var(--text-primary)] sm:col-span-4">
+                  力量训练场所
+                </span>
+                <div className="sm:col-span-8">
+                  <div className="grid grid-cols-3 gap-1 rounded-xl bg-[var(--bg-elevated)] p-1">
+                    {[
+                      { id: 'gym' as TrainingPlace, label: '健身房' },
+                      { id: 'home' as TrainingPlace, label: '居家哑铃' },
+                      { id: 'none' as TrainingPlace, label: '暂不力训' },
+                    ].map((p) => {
+                      const active = profile.trainingPlace === p.id;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => update('trainingPlace', p.id)}
+                          aria-pressed={active}
+                          className={`min-h-[36px] rounded-[9px] text-sm transition-[background-color,color] duration-150 ease-[var(--ease-apple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/60 cursor-pointer ${
+                            active
+                              ? 'bg-[var(--bg-active)] font-semibold text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.35)]'
+                              : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                          }`}
+                        >
+                          {p.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  每周实际可练几天？（1–2天自动切 MED 保肌模式）
-                </label>
-                <div className="grid grid-cols-7 gap-1">
-                  {[0, 1, 2, 3, 4, 5, 6].map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => update('daysPerWeek', d)}
-                      className={`rounded-lg border py-2 text-sm font-semibold tabular-nums cursor-pointer transition ${
-                        profile.daysPerWeek === d
-                          ? 'border-emerald-600 bg-emerald-600 text-white'
-                          : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      {d}
-                    </button>
-                  ))}
+              <div className="h-px bg-[var(--separator)]" aria-hidden="true" />
+
+              {/* 每周天数：Segmented Control (0-6) */}
+              <div className="grid gap-2.5 py-4 sm:grid-cols-12 sm:items-center">
+                <div className="sm:col-span-4">
+                  <div className="text-sm font-medium text-[var(--text-primary)]">每周可练天数</div>
+                  <div className="mt-0.5 text-xs text-[var(--text-secondary)]">1–2 天自动切 MED 保肌</div>
+                </div>
+                <div className="sm:col-span-8">
+                  <div className="grid grid-cols-7 gap-1 rounded-xl bg-[var(--bg-elevated)] p-1">
+                    {[0, 1, 2, 3, 4, 5, 6].map((d) => {
+                      const active = profile.daysPerWeek === d;
+                      return (
+                        <button
+                          key={d}
+                          type="button"
+                          onClick={() => update('daysPerWeek', d)}
+                          aria-pressed={active}
+                          className={`min-h-[36px] rounded-[9px] text-sm tabular-nums transition-[background-color,color] duration-150 ease-[var(--ease-apple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/60 cursor-pointer ${
+                            active
+                              ? 'bg-[var(--bg-active)] font-semibold text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.35)]'
+                              : 'font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                          }`}
+                        >
+                          {d}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
               {profile.trainingPlace !== 'none' && profile.daysPerWeek > 0 && (
                 <>
-                  <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">力训经验</label>
-                    <select
-                      value={profile.experience}
-                      onChange={(e) => update('experience', e.target.value as ExperienceLevel)}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                  <div className="h-px bg-[var(--separator)]" aria-hidden="true" />
+                  <div className="grid gap-2 py-3.5 sm:grid-cols-12 sm:items-center">
+                    <label
+                      htmlFor={`${uid}-experience`}
+                      className="text-sm font-medium text-[var(--text-primary)] sm:col-span-4"
                     >
-                      <option value="novice">新手（系统练 &lt;6个月）</option>
-                      <option value="intermediate">有基础（6个月–2年）</option>
-                      <option value="advanced">老手（&gt;2年）</option>
-                    </select>
+                      力训经验
+                    </label>
+                    <div className="sm:col-span-8">
+                      <AppleSelect
+                        id={`${uid}-experience`}
+                        value={profile.experience}
+                        onChange={(e) => update('experience', e.target.value as ExperienceLevel)}
+                        className="min-h-[40px]"
+                      >
+                        <option value="novice">新手（系统练 &lt;6个月）</option>
+                        <option value="intermediate">有基础（6个月–2年）</option>
+                        <option value="advanced">老手（&gt;2年）</option>
+                      </AppleSelect>
+                    </div>
                   </div>
 
-                  <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                      审美 / 功能侧重（替代性别限制）
-                    </label>
-                    <select
-                      value={profile.focus}
-                      onChange={(e) => update('focus', e.target.value as TrainingFocus)}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                  <div className="h-px bg-[var(--separator)]" aria-hidden="true" />
+                  <div className="grid gap-2 py-3.5 sm:grid-cols-12 sm:items-center">
+                    <label
+                      htmlFor={`${uid}-focus`}
+                      className="text-sm font-medium text-[var(--text-primary)] sm:col-span-4"
                     >
-                      <option value="balanced">全身均衡发展（推荐）</option>
-                      <option value="glutes_legs">臀腿与核心侧重（保留上肢抗圆肩）</option>
-                      <option value="upper_v">上肢肩背倒三角侧重</option>
-                      <option value="minimal_preserve">极简保肌省时（每动作精简组数）</option>
-                    </select>
+                      审美 / 功能侧重
+                    </label>
+                    <div className="sm:col-span-8">
+                      <AppleSelect
+                        id={`${uid}-focus`}
+                        value={profile.focus}
+                        onChange={(e) => update('focus', e.target.value as TrainingFocus)}
+                        className="min-h-[40px]"
+                      >
+                        <option value="balanced">全身均衡发展（推荐）</option>
+                        <option value="glutes_legs">臀腿与核心侧重（保留上肢抗圆肩）</option>
+                        <option value="upper_v">上肢肩背倒三角侧重</option>
+                        <option value="minimal_preserve">极简保肌省时（每动作精简组数）</option>
+                      </AppleSelect>
+                    </div>
                   </div>
 
-                  <div className="sm:col-span-2">
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                      力训日通常何时锻炼？（按日常作息自动匹配 7 种练前/练后餐序）
-                    </label>
-                    <select
-                      value={profile.trainingTime}
-                      onChange={(e) => update('trainingTime', e.target.value as TrainingTimeSlot)}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                  <div className="h-px bg-[var(--separator)]" aria-hidden="true" />
+                  <div className="grid gap-2 py-3.5 sm:grid-cols-12 sm:items-center">
+                    <label
+                      htmlFor={`${uid}-training-time`}
+                      className="text-sm font-medium text-[var(--text-primary)] sm:col-span-4"
                     >
-                      {TIME_OPTIONS.map((t) => (
-                        <option key={t.value} value={t.value}>
-                          {t.label}
-                        </option>
-                      ))}
-                    </select>
+                      力训日通常何时练
+                    </label>
+                    <div className="sm:col-span-8">
+                      <AppleSelect
+                        id={`${uid}-training-time`}
+                        value={profile.trainingTime}
+                        onChange={(e) => update('trainingTime', e.target.value as TrainingTimeSlot)}
+                        className="min-h-[40px]"
+                      >
+                        {TIME_OPTIONS.map((t) => (
+                          <option key={t.value} value={t.value}>
+                            {t.label}
+                          </option>
+                        ))}
+                      </AppleSelect>
+                    </div>
                   </div>
                 </>
               )}
 
-              <div className="sm:col-span-2">
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  <Utensils className="mr-1 inline h-4 w-4 text-emerald-600" />
-                  每日餐次习惯（Trommelen 2023 已证实蛋白无25g单餐上限，按习惯自由选）
-                </label>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="h-px bg-[var(--separator)]" aria-hidden="true" />
+
+              {/* 每日餐次习惯 */}
+              <div className="py-4">
+                <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-sm font-medium text-[var(--text-primary)]">每日餐次习惯</span>
+                  <span className="text-xs text-[var(--text-secondary)]">
+                    Trommelen 2023 证实蛋白无 25g 单餐上限
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--bg-elevated)] p-1 sm:grid-cols-4">
                   {[
-                    { id: '3meals' as MealPattern, label: '规律三餐制', sub: '最省心好坚持' },
-                    { id: '4meals' as MealPattern, label: '三正餐+1加餐', sub: '抗饿兼顾练前后' },
-                    { id: '5meals' as MealPattern, label: '经典五餐制', sub: '练前练后拆分细' },
-                    { id: 'if168' as MealPattern, label: '16+8 限时进食', sub: '跳过早饭吃两三顿' },
-                  ].map((mp) => (
-                    <button
-                      key={mp.id}
-                      type="button"
-                      onClick={() => update('mealPattern', mp.id)}
-                      className={`rounded-xl border p-2.5 text-left transition cursor-pointer ${
-                        profile.mealPattern === mp.id
-                          ? 'border-emerald-600 bg-emerald-50/70'
-                          : 'border-slate-200 hover:border-slate-300'
-                      }`}
-                    >
-                      <div className="text-xs font-bold text-slate-900">{mp.label}</div>
-                      <div className="text-[11px] text-slate-500">{mp.sub}</div>
-                    </button>
-                  ))}
+                    { id: '3meals' as MealPattern, label: '规律三餐制', sub: '省心好坚持' },
+                    { id: '4meals' as MealPattern, label: '3正餐+1加餐', sub: '兼顾练前后' },
+                    { id: '5meals' as MealPattern, label: '经典五餐制', sub: '练前后细拆' },
+                    { id: 'if168' as MealPattern, label: '16+8 限时', sub: '跳过早饭' },
+                  ].map((mp) => {
+                    const active = profile.mealPattern === mp.id;
+                    return (
+                      <button
+                        key={mp.id}
+                        type="button"
+                        onClick={() => update('mealPattern', mp.id)}
+                        aria-pressed={active}
+                        className={`rounded-[9px] px-2.5 py-2 text-left transition-[background-color,color] duration-150 ease-[var(--ease-apple)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/60 cursor-pointer ${
+                          active
+                            ? 'bg-[var(--bg-active)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(0,0,0,0.35)]'
+                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        <div className="text-xs font-semibold">{mp.label}</div>
+                        <div className="mt-0.5 text-xs opacity-80">{mp.sub}</div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  主动有氧项目（2024 Adult Compendium）
-                </label>
-                <select
-                  value={profile.cardioActivityId}
-                  onChange={(e) => update('cardioActivityId', e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+              <div className="h-px bg-[var(--separator)]" aria-hidden="true" />
+
+              {/* 主动有氧项目 */}
+              <div className="grid gap-2 py-3.5 sm:grid-cols-12 sm:items-center">
+                <label
+                  htmlFor={`${uid}-cardio-id`}
+                  className="text-sm font-medium text-[var(--text-primary)] sm:col-span-4"
                 >
-                  {CARDIO_ACTIVITIES.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      [{a.category}] {a.name}（{a.met2024} MET{a.impact === 'low' ? ' · 护膝' : ''}）
-                    </option>
-                  ))}
-                </select>
+                  主动有氧项目
+                </label>
+                <div className="sm:col-span-8">
+                  <AppleSelect
+                    id={`${uid}-cardio-id`}
+                    value={profile.cardioActivityId}
+                    onChange={(e) => update('cardioActivityId', e.target.value)}
+                    className="min-h-[40px]"
+                  >
+                    {CARDIO_ACTIVITIES.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        [{a.category}] {a.name}（{a.met2024} MET{a.impact === 'low' ? ' · 护膝' : ''}）
+                      </option>
+                    ))}
+                  </AppleSelect>
+                </div>
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  每周计划有氧总时长（分钟/周）
+              <div className="h-px bg-[var(--separator)]" aria-hidden="true" />
+
+              {/* 每周有氧时长 */}
+              <div className="grid gap-2 py-3.5 sm:grid-cols-12 sm:items-center">
+                <label
+                  htmlFor={`${uid}-cardio-min`}
+                  className="text-sm font-medium text-[var(--text-primary)] sm:col-span-4"
+                >
+                  每周计划有氧（分钟）
                 </label>
-                <div className="flex items-center gap-3">
+                <div className="flex min-h-[40px] items-center gap-3 rounded-xl bg-[var(--bg-elevated)] px-3.5 sm:col-span-8">
                   <input
+                    id={`${uid}-cardio-min`}
                     type="range"
                     min={0}
                     max={420}
                     step={15}
                     value={profile.cardioMinutesPerWeek}
                     onChange={(e) => update('cardioMinutesPerWeek', Number(e.target.value))}
-                    className="w-full accent-emerald-600"
+                    className="w-full cursor-pointer"
                   />
-                  <span className="w-20 shrink-0 text-right text-sm font-bold tabular-nums text-emerald-700">
+                  <span className="w-16 shrink-0 text-right text-sm font-semibold tabular-nums text-[var(--accent-primary)]">
                     {profile.cardioMinutesPerWeek} 分
                   </span>
                 </div>
               </div>
             </div>
-          </div>
+          </section>
         </div>
 
-        {/* 右侧实时评测反馈卡 */}
-        <div className="lg:col-span-4">
-          <div className="sticky top-20 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h3 className="text-base font-bold text-slate-900">实时人体指标与方案预览</h3>
+        {/* 右侧 Sticky 实时评测反馈卡 */}
+        <aside className="lg:col-span-4">
+          <div className="sticky top-32 space-y-3">
+            <h3 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+              实时人体指标预览
+            </h3>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-slate-50 p-3">
-                <div className="text-xs text-slate-500">BMI 指数</div>
-                <div className="mt-0.5 text-xl font-extrabold tabular-nums text-slate-900">
-                  {plan.bmi}
+            <div className="apple-surface-card rounded-2xl bg-[var(--bg-surface)] px-5 py-2">
+              <div className="grid grid-cols-2 gap-4 py-4">
+                <div>
+                  <div className="text-xs text-[var(--text-secondary)]">BMI 指数</div>
+                  <div className="mt-1 text-2xl font-bold tracking-tight tabular-nums text-[var(--text-primary)]">
+                    {plan.bmi}
+                  </div>
+                  <div className="mt-0.5 text-xs font-medium text-[var(--accent-primary)]">
+                    {plan.bmiCategory}
+                  </div>
                 </div>
-                <div className="text-xs font-medium text-emerald-700">{plan.bmiCategory}</div>
+
+                <div>
+                  <div className="text-xs text-[var(--text-secondary)]">估算体脂 / 去脂</div>
+                  <div className="mt-1 text-2xl font-bold tracking-tight tabular-nums text-[var(--text-primary)]">
+                    {plan.estimatedBodyFatPct}%
+                  </div>
+                  <div className="mt-0.5 text-xs tabular-nums text-[var(--text-secondary)]">
+                    FFM ≈ {plan.ffmKg} kg
+                  </div>
+                </div>
               </div>
 
-              <div className="rounded-xl bg-slate-50 p-3">
-                <div className="text-xs text-slate-500">估算体脂 / 去脂</div>
-                <div className="mt-0.5 text-xl font-extrabold tabular-nums text-slate-900">
-                  {plan.estimatedBodyFatPct}%
-                </div>
-                <div className="text-xs text-slate-600">FFM ≈ {plan.ffmKg} kg</div>
-              </div>
-            </div>
-
-            {plan.whtr !== undefined && (
-              <div className="rounded-xl bg-slate-50 p-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500">腰高比（WHtR）</span>
-                  <span className="font-bold tabular-nums text-slate-900">{plan.whtr}</span>
-                </div>
-                <div className="mt-1 text-xs font-medium text-indigo-700">{plan.whtrStatus}</div>
-              </div>
-            )}
-
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
-              <div className="flex items-baseline justify-between">
-                <span className="text-xs font-semibold text-emerald-900">
-                  {profile.daysPerWeek > 0 && profile.trainingPlace !== 'none'
-                    ? '力训日目标摄入'
-                    : '每日目标摄入'}
-                </span>
-                <span className="text-2xl font-extrabold tabular-nums text-emerald-700">
-                  {plan.targetTrainingKcal} kcal
-                </span>
-              </div>
-              {profile.daysPerWeek > 0 && profile.trainingPlace !== 'none' && (
-                <div className="mt-1 flex items-center justify-between text-xs text-emerald-800">
-                  <span>休息日目标摄入</span>
-                  <span className="font-bold tabular-nums">{plan.targetRestKcal} kcal</span>
-                </div>
+              {plan.whtr !== undefined && (
+                <>
+                  <div className="h-px bg-[var(--separator)]" aria-hidden="true" />
+                  <div className="py-3.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-[var(--text-secondary)]">腰高比（WHtR）</span>
+                      <span className="font-semibold tabular-nums text-[var(--text-primary)]">{plan.whtr}</span>
+                    </div>
+                    <div className="mt-1 text-xs font-medium text-[var(--macro-protein)]">{plan.whtrStatus}</div>
+                  </div>
+                </>
               )}
-              <div className="mt-3 grid grid-cols-3 gap-2 border-t border-emerald-200/80 pt-3 text-center">
-                <div>
-                  <div className="text-[11px] text-emerald-800">碳水</div>
-                  <div className="text-sm font-bold tabular-nums text-slate-900">
-                    {plan.trainingDay.carbsG}g
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-emerald-800">蛋白质</div>
-                  <div className="text-sm font-bold tabular-nums text-slate-900">
-                    {plan.trainingDay.proteinG}g
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[11px] text-emerald-800">脂肪</div>
-                  <div className="text-sm font-bold tabular-nums text-slate-900">
-                    {plan.trainingDay.fatG}g
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            {plan.redsTriggered && (
-              <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
-                <strong>REDs 安全锁已启动：</strong>已为您守住 {plan.minSafeKcal} kcal 安全下限，绝不复刻极低热量伤害内分泌。
+              <div className="h-px bg-[var(--separator)]" aria-hidden="true" />
+
+              <div className="py-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-xs font-medium text-[var(--text-secondary)]">
+                    {profile.daysPerWeek > 0 && profile.trainingPlace !== 'none'
+                      ? '力训日目标摄入'
+                      : '每日目标摄入'}
+                  </span>
+                  <span className="text-[28px] leading-none font-bold tracking-tight tabular-nums text-[var(--text-primary)]">
+                    {plan.targetTrainingKcal}
+                    <span className="ml-1 text-xs font-medium text-[var(--text-secondary)]">kcal</span>
+                  </span>
+                </div>
+                {profile.daysPerWeek > 0 && profile.trainingPlace !== 'none' && (
+                  <div className="mt-2 flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                    <span>休息日目标摄入</span>
+                    <span className="font-semibold tabular-nums text-[var(--text-primary)]">
+                      {plan.targetRestKcal} kcal
+                    </span>
+                  </div>
+                )}
+
+                <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[var(--separator)] pt-3.5 text-center">
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--macro-carb)]" aria-hidden="true" />
+                      碳水
+                    </div>
+                    <div className="mt-1 text-sm font-semibold tabular-nums text-[var(--text-primary)]">
+                      {plan.trainingDay.carbsG} g
+                    </div>
+                  </div>
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--macro-protein)]" aria-hidden="true" />
+                      蛋白质
+                    </div>
+                    <div className="mt-1 text-sm font-semibold tabular-nums text-[var(--text-primary)]">
+                      {plan.trainingDay.proteinG} g
+                    </div>
+                  </div>
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--macro-fat)]" aria-hidden="true" />
+                      脂肪
+                    </div>
+                    <div className="mt-1 text-sm font-semibold tabular-nums text-[var(--text-primary)]">
+                      {plan.trainingDay.fatG} g
+                    </div>
+                  </div>
+                </div>
               </div>
-            )}
+
+              {plan.redsTriggered && (
+                <>
+                  <div className="h-px bg-[var(--separator)]" aria-hidden="true" />
+                  <div className="flex items-start gap-2.5 py-3.5 text-xs leading-relaxed text-[var(--text-primary)]">
+                    <ShieldAlert
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--status-warn)]"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <strong className="font-semibold text-[var(--status-warn)]">REDs 安全锁已启动：</strong>
+                      已守住 {plan.minSafeKcal} kcal 安全下限，避免极低热量损伤内分泌。
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
 
             <button
               type="button"
               onClick={onGoToOverview}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 cursor-pointer"
+              className="flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-2xl bg-[var(--accent-primary)] px-4 py-3 text-sm font-semibold text-[#031A09] transition-[background-color,transform] duration-150 ease-[var(--ease-apple)] hover:bg-[var(--accent-hover)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/70 cursor-pointer"
             >
-              生成并查看完整执行看板
-              <ArrowRight className="h-4 w-4" />
+              <span>生成并查看完整执行看板</span>
+              <ChevronRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

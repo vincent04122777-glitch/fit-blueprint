@@ -4,6 +4,7 @@ import {
   MealPattern,
   MealSlot,
   NutritionPlan,
+  NutritionPlanOptions,
   TrainingTimeSlot,
   UserProfile,
 } from './types';
@@ -291,7 +292,10 @@ function distributeMacros(
   });
 }
 
-export function calculateNutritionPlan(profile: UserProfile): NutritionPlan {
+export function calculateNutritionPlan(
+  profile: UserProfile,
+  options?: NutritionPlanOptions
+): NutritionPlan {
   const heightM = profile.heightCm / 100;
   const bmi = Number((profile.weightKg / (heightM * heightM)).toFixed(1));
   const bmiCategory = classifyBmi(bmi);
@@ -338,9 +342,21 @@ export function calculateNutritionPlan(profile: UserProfile): NutritionPlan {
   const neatMultiplier = NEAT_MULTIPLIER[profile.activityLevel];
   const sedentaryTdee = Math.round(bmr * neatMultiplier);
 
-  const strengthKcalPerSession = getStrengthKcalPerSession(profile);
-  const effectiveTrainingDays =
-    profile.trainingPlace === 'none' ? 0 : Math.min(6, Math.max(0, profile.daysPerWeek));
+  const useCustomStrength =
+    options?.customStrengthSessionEffectiveKcal !== undefined &&
+    options?.customStrengthWeeklyDays !== undefined;
+
+  // 注意：customStrengthSessionEffectiveKcal 已扣除 28% Pontzer 能量代偿，严禁再次乘以 0.72
+  const strengthKcalPerSession = useCustomStrength
+    ? Math.max(0, Math.round(options!.customStrengthSessionEffectiveKcal!))
+    : getStrengthKcalPerSession(profile);
+  const effectiveTrainingDays = useCustomStrength
+    ? Math.min(7, Math.max(0, Math.round(options!.customStrengthWeeklyDays!)))
+    : profile.trainingPlace === 'none'
+    ? 0
+    : Math.min(6, Math.max(0, profile.daysPerWeek));
+  const strengthKcalSource: 'estimated' | 'custom' = useCustomStrength ? 'custom' : 'estimated';
+  const hasStrengthTraining = effectiveTrainingDays > 0 && strengthKcalPerSession > 0;
   const dailyStrengthKcalAvg = Math.round((strengthKcalPerSession * effectiveTrainingDays) / 7);
 
   const cardioActivity = getCardioById(profile.cardioActivityId);
@@ -456,7 +472,11 @@ export function calculateNutritionPlan(profile: UserProfile): NutritionPlan {
 
   const trainingMeals = distributeMacros(
     getTrainingMealBlueprints(
-      profile.trainingPlace === 'none' || profile.daysPerWeek === 0 ? 'none' : profile.trainingTime,
+      !hasStrengthTraining
+        ? 'none'
+        : profile.trainingTime === 'none'
+        ? 'post_dinner'
+        : profile.trainingTime,
       profile.mealPattern
     ),
     trRes.macros.carbsG,
@@ -556,6 +576,8 @@ export function calculateNutritionPlan(profile: UserProfile): NutritionPlan {
     dailyCardioEffectiveKcal: cardioCalc.effectiveNetDaily,
     tdeeTraining,
     tdeeRest,
+    hasStrengthTraining,
+    strengthKcalSource,
     deficitOrSurplusPct,
     targetTrainingKcal: trRes.macros.kcal,
     targetRestKcal: rsRes.macros.kcal,
